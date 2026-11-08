@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>EV Carga</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef3fa;
+      --text: #172033;
+      --muted: #657086;
+      --line: #dce3ef;
+      --primary: #2764e7;
+      --primary-soft: #e7efff;
+      --green: #148458;
+      --green-soft: #e4f7ee;
+      --orange: #c66d12;
+      --orange-soft: #fff0dd;
+      --red: #c83c4f;
+      --shadow: 0 18px 50px rgba(37, 54, 86, .10);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --surface: #141d2f;
+        --surface-2: #1c2940;
+        --text: #edf3ff;
+        --muted: #aebbd0;
+        --line: #2c3950;
+        --primary: #7da5ff;
+        --primary-soft: #1f3157;
+        --green: #62d5a1;
+        --green-soft: #183c33;
+        --orange: #f3ad5f;
+        --orange-soft: #4b351d;
+        --red: #ff8999;
+        --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    .shell {
+      width: min(100% - 32px, 920px);
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .hero-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 25px;
+      box-shadow: 0 8px 20px rgba(39, 100, 231, .26);
+    }
+
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2rem); letter-spacing: -.03em; }
+    h2 { font-size: 1.12rem; letter-spacing: -.01em; }
+    .subtitle { margin-top: 4px; color: var(--muted); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-full { grid-column: 1 / -1; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .section-heading span {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .field { margin-top: 17px; }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    label, .field-label { font-size: .94rem; font-weight: 600; }
+    .value-label { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-2);
+      border-radius: 12px;
+    }
+
+    .segmented button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(26, 42, 73, .12);
+    }
+
+    input[type="number"] {
+      width: 106px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    input[type="number"]:focus,
+    input[type="range"]:focus,
+    button:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      outline-offset: 2px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 106px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .result {
+      min-height: 92px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+    }
+
+    .result.green { background: var(--green-soft); }
+    .result.orange { background: var(--orange-soft); }
+    .result-label { color: var(--muted); font-size: .79rem; }
+    .result-value {
+      margin-top: 4px;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      font-weight: 750;
+      letter-spacing: -.03em;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .result-unit { color: var(--muted); font-size: .88rem; font-weight: 600; }
+
+    .detail {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .battery-bar {
+      height: 12px;
+      margin-top: 18px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--surface-2);
+    }
+
+    .battery-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+      transition: width .2s ease, background .2s ease;
+    }
+
+    .formula {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .formula strong { color: var(--text); }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 22px, 560px); padding-top: 22px; }
+      .layout { grid-template-columns: 1fr; }
+      .card-full { grid-column: auto; }
+      .card { padding: 18px; border-radius: 16px; }
+      .results { grid-template-columns: 1fr; }
+      .result { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-icon" aria-hidden="true">⚡</div>
+      <div>
+        <h1>EV Carga</h1>
+        <p class="subtitle">Calcula potencia, tiempo de carga y energía disponible.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="charge-title">
+        <div class="section-heading">
+          <span aria-hidden="true">↯</span>
+          <h2 id="charge-title">Carga</h2>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span class="field-label">Instalación</span><span class="value-label" id="voltage-label">230 V</span></div>
+          <div class="segmented" role="group" aria-label="Tipo de instalación">
+            <button type="button" data-supply="single" aria-pressed="true">Monofásica</button>
+            <button type="button" data-supply="three" aria-pressed="false">Trifásica</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="current">Intensidad</label>
+            <input id="current-number" type="number" min="1" max="63" step="1" value="16" inputmode="decimal" aria-label="Intensidad en amperios">
+          </div>
+          <div class="range-row">
+            <input id="current" type="range" min="1" max="63" step="1" value="16" aria-label="Intensidad en amperios">
+            <span class="value-label">A</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="efficiency">Rendimiento estimado</label>
+            <input id="efficiency-number" type="number" min="80" max="100" step="1" value="90" inputmode="decimal" aria-label="Rendimiento estimado en porcentaje">
+          </div>
+          <div class="range-row">
+            <input id="efficiency" type="range" min="80" max="100" step="1" value="90" aria-label="Rendimiento estimado en porcentaje">
+            <span class="value-label">%</span>
+          </div>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <div class="result">
+            <div class="result-label">Potencia útil</div>
+            <div class="result-value" id="useful-power">0,00 <span class="result-unit">kW</span></div>
+          </div>
+          <div class="result green">
+            <div class="result-label">Tiempo estimado</div>
+            <div class="result-value" id="charge-time">—</div>
+          </div>
+          <div class="result orange">
+            <div class="result-label">Potencia teórica</div>
+            <div class="result-value" id="theoretical-power">0,00 <span class="result-unit">kW</span></div>
+          </div>
+        </div>
+
+        <p class="detail" id="charge-detail">Calculado con 230 V y una fase.</p>
+      </section>
+
+      <section class="card" aria-labelledby="battery-title">
+        <div class="section-heading">
+          <span aria-hidden="true">▰</span>
+          <h2 id="battery-title">Batería</h2>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="capacity">Capacidad total</label>
+            <input id="capacity-number" type="number" min="1" max="300" step="0.1" value="60" inputmode="decimal" aria-label="Capacidad total en kilovatios hora">
+          </div>
+          <div class="range-row">
+            <input id="capacity" type="range" min="1" max="300" step="0.1" value="60" aria-label="Capacidad total en kilovatios hora">
+            <span class="value-label">kWh</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="remaining">Porcentaje restante</label>
+            <input id="remaining-number" type="number" min="0" max="100" step="1" value="20" inputmode="decimal" aria-label="Porcentaje restante de batería">
+          </div>
+          <div class="range-row">
+            <input id="remaining" type="range" min="0" max="100" step="1" value="20" aria-label="Porcentaje restante de batería">
+            <span class="value-label">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="target">Porcentaje máximo de carga</label>
+            <input id="target-number" type="number" min="20" max="100" step="1" value="80" inputmode="decimal" aria-label="Porcentaje máximo de carga">
+          </div>
+          <div class="range-row">
+            <input id="target" type="range" min="20" max="100" step="1" value="80" aria-label="Porcentaje máximo de carga">
+            <span class="value-label">%</span>
+          </div>
+        </div>
+
+        <div class="battery-bar" role="progressbar" aria-label="Porcentaje de batería restante" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20">
+          <div class="battery-fill" id="battery-fill"></div>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <div class="result green">
+            <div class="result-label">Energía restante</div>
+            <div class="result-value" id="remaining-energy">0,00 <span class="result-unit">kWh</span></div>
+          </div>
+          <div class="result orange">
+            <div class="result-label">Energía a añadir</div>
+            <div class="result-value" id="energy-to-target">0,00 <span class="result-unit">kWh</span></div>
+          </div>
+        </div>
+
+        <p class="detail" id="battery-detail">Energía a añadir = capacidad total × (objetivo − porcentaje restante).</p>
+      </section>
+
+      <section class="card card-full">
+        <div class="formula">
+          <span aria-hidden="true">ⓘ</span>
+          <div><strong>Referencia:</strong> monofásica = V × A / 1.000 · trifásica = √3 × V × A / 1.000. La estimación puede variar según el coche, el cargador y la instalación.</div>
+        </div>
+        <p class="footer-note">Los valores se guardan únicamente en este navegador.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const state = {
+        supply: "single",
+        current: 16,
+        efficiency: 90,
+        capacity: 60,
+        remaining: 20,
+        target: 80
+      };
+
+      const storageKey = "ev-carga-values-v1";
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        Object.keys(state).forEach((key) => {
+          if (key === "supply" && (saved[key] === "single" || saved[key] === "three")) state[key] = saved[key];
+          if (key !== "supply" && typeof saved[key] === "number" && Number.isFinite(saved[key])) state[key] = saved[key];
+        });
+      } catch (_) {}
+
+      const fields = {
+        current: { range: document.getElementById("current"), number: document.getElementById("current-number") },
+        efficiency: { range: document.getElementById("efficiency"), number: document.getElementById("efficiency-number") },
+        capacity: { range: document.getElementById("capacity"), number: document.getElementById("capacity-number") },
+        remaining: { range: document.getElementById("remaining"), number: document.getElementById("remaining-number") },
+        target: { range: document.getElementById("target"), number: document.getElementById("target-number") }
+      };
+
+      const format = (value, digits) => new Intl.NumberFormat("es-ES", {
+        minimumFractionDigits: digits || 2,
+        maximumFractionDigits: digits || 2
+      }).format(value);
+
+      const formatTime = (hours) => {
+        if (!Number.isFinite(hours) || hours < 0) return "—";
+        const minutes = Math.round(hours * 60);
+        const h = Math.floor(minutes / 60);
+        const m = minutes % 60;
+        if (h === 0) return m + " min";
+        if (m === 0) return h + " h";
+        return h + " h " + m + " min";
+      };
+
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+      const syncField = (key, source) => {
+        const field = fields[key];
+        const min = Number(field.range.min);
+        const max = Number(field.range.max);
+        const parsed = Number(String(source.value).replace(",", "."));
+        const value = Number.isFinite(parsed) ? clamp(parsed, min, max) : min;
+        state[key] = value;
+        field.range.value = value;
+        field.number.value = value;
+      };
+
+      Object.entries(fields).forEach(([key, field]) => {
+        field.range.addEventListener("input", () => { syncField(key, field.range); update(); });
+        field.number.addEventListener("input", () => { syncField(key, field.number); update(); });
+      });
+
+      document.querySelectorAll("[data-supply]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.supply = button.dataset.supply;
+          update();
+        });
+      });
+
+      const update = () => {
+        const voltage = state.supply === "single" ? 230 : 400;
+        const theoretical = state.supply === "single"
+          ? voltage * state.current / 1000
+          : Math.sqrt(3) * voltage * state.current / 1000;
+        const useful = theoretical * state.efficiency / 100;
+        const remainingEnergy = state.capacity * state.remaining / 100;
+        const energyToTarget = state.capacity * Math.max(0, state.target - state.remaining) / 100;
+        const hours = energyToTarget > 0 && useful > 0 ? energyToTarget / useful : 0;
+
+        fields.target.range.min = state.remaining;
+        fields.target.number.min = state.remaining;
+        if (state.target < state.remaining) state.target = state.remaining;
+        fields.target.range.value = state.target;
+        fields.target.number.value = state.target;
+
+        document.querySelectorAll("[data-supply]").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.supply === state.supply));
+        });
+        document.getElementById("voltage-label").textContent = voltage + " V";
+        document.getElementById("useful-power").innerHTML = format(useful) + ' <span class="result-unit">kW</span>';
+        document.getElementById("theoretical-power").innerHTML = format(theoretical) + ' <span class="result-unit">kW</span>';
+        document.getElementById("charge-time").textContent = formatTime(hours);
+        document.getElementById("charge-detail").textContent = "Calculado con " + voltage + " V, " + (state.supply === "single" ? "una fase" : "tres fases") + " y " + format(energyToTarget) + " kWh a añadir.";
+        document.getElementById("remaining-energy").innerHTML = format(remainingEnergy) + ' <span class="result-unit">kWh</span>';
+        document.getElementById("energy-to-target").innerHTML = format(energyToTarget) + ' <span class="result-unit">kWh</span>';
+        document.getElementById("battery-detail").textContent = state.target === state.remaining
+          ? "El objetivo ya se ha alcanzado: no hay energía que añadir."
+          : "Para llegar al " + state.target + " %, hay que añadir " + format(energyToTarget) + " kWh.";
+
+        const fill = document.getElementById("battery-fill");
+        fill.style.width = state.remaining + "%";
+        fill.style.background = state.remaining < 20 ? "var(--red)" : state.remaining < 50 ? "var(--orange)" : "var(--green)";
+        const bar = document.querySelector(".battery-bar");
+        bar.setAttribute("aria-valuenow", String(state.remaining));
+
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+      };
+
+      Object.entries(fields).forEach(([key, field]) => {
+        field.range.value = state[key];
+        field.number.value = state[key];
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
